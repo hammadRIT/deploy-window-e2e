@@ -4,4 +4,4 @@ metadata:
   name: e2e-manual-html
 data:
   index.html: |
-    <html><body><h1>e2e-manual v3</h1></body></html>
+    <html><body><h1>e2e-manual v4</h1></body></html>
