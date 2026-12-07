@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: e2e-manual-html
+data:
+  index.html: |
+    <html><body><h1>e2e-manual v1</h1></body></html>

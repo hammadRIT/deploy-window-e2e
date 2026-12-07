@@ -1,0 +1,40 @@
+name: ci
+on:
+  push:
+    branches: [k8s-deployment]
+permissions:
+  contents: write
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          test -s version.txt
+          grep -q "<html" k8s/index.html.tpl
+          grep -q "<html" k8s-manual/index.html.tpl
+          sleep "$(cat ci-sleep.txt 2>/dev/null || echo 0)"
+  pin:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin version into manifests
+        run: |
+          git config user.name "e2e-ci"
+          git config user.email "e2e-ci@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch --no-tags origin k8s-deployment
+            git reset --hard FETCH_HEAD
+            ./scripts/render.sh
+            git add k8s k8s-manual
+            if git diff --staged --quiet; then echo "already pinned"; exit 0; fi
+            git commit -m "ci: pin version $(cat version.txt) [skip ci]"
+            if git push origin HEAD:k8s-deployment; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1

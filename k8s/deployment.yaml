@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: e2e-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: e2e-app }
+  template:
+    metadata:
+      labels: { app: e2e-app }
+      annotations:
+        e2e/version: "v1"
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          ports: [{ containerPort: 80 }]
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            periodSeconds: 3
+          volumeMounts:
+            - { name: html, mountPath: /usr/share/nginx/html }
+      volumes:
+        - name: html
+          configMap: { name: e2e-app-html }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: e2e-app
+spec:
+  selector: { app: e2e-app }
+  ports: [{ port: 80, targetPort: 80 }]
