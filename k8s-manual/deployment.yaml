@@ -10,7 +10,7 @@ spec:
     metadata:
       labels: { app: e2e-manual }
       annotations:
-        e2e/version: "v1"
+        e2e/version: "v2"
     spec:
       containers:
         - name: web
