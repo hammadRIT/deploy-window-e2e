@@ -4,4 +4,4 @@ metadata:
   name: e2e-app-html
 data:
   index.html: |
-    <html><body><h1>e2e-app v2</h1></body></html>
+    <html><body><h1>e2e-app v3</h1></body></html>
